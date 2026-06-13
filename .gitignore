@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+data/source/*.parquet
+data/cold_storage/
+data/cold_storage_summary/
+.DS_Store

@@ -1,0 +1,39 @@
+version: "3.8"
+
+services:
+  hot-db:
+    image: timescale/timescaledb:latest-pg14
+    container_name: ev-hot-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - timescale_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  data-tools:
+    build: .
+    container_name: ev-data-tools
+    restart: "no"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: hot-db
+      POSTGRES_PORT: 5432
+    volumes:
+      - ./:/app
+    depends_on:
+      hot-db:
+        condition: service_healthy
+
+volumes:
+  timescale_data:
